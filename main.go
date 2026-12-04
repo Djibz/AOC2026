@@ -3,6 +3,7 @@ package main
 import (
 	"aoc2026/aoc"
 	_ "aoc2026/days/day01"
+	_ "aoc2026/days/day02"
 	"flag"
 	"fmt"
 	"time"
