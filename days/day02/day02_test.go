@@ -12,6 +12,6 @@ func TestPart1(t *testing.T) {
 
 func TestPart2(t *testing.T) {
 	if got := part2("../../inputs/examples/02_2.txt"); got != uint(103) {
-		t.Errorf("part1 = %v, expected 103", got)
+		t.Errorf("part2 = %v, expected 103", got)
 	}
 }

@@ -12,6 +12,6 @@ func TestPart1(t *testing.T) {
 
 func TestPart2(t *testing.T) {
 	if got := part2("../../inputs/examples/01.txt"); got != 193050 {
-		t.Errorf("part1 = %v, expected 193050", got)
+		t.Errorf("part2 = %v, expected 193050", got)
 	}
 }
