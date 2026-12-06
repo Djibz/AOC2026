@@ -11,6 +11,6 @@ type Solution struct {
 
 var registry = map[int]Solution{}
 
-func Register(day int, s Solution)  { registry[day] = s }
-func Get(day int) (Solution, bool)  { s, ok := registry[day]; return s, ok }
-func Days() []int                   { return slices.Sorted(maps.Keys(registry)) }
+func Register(day int, s Solution) { registry[day] = s }
+func Get(day int) (Solution, bool) { s, ok := registry[day]; return s, ok }
+func Days() []int                  { return slices.Sorted(maps.Keys(registry)) }

@@ -7,6 +7,7 @@ import (
 	_ "aoc2026/days/day03"
 	_ "aoc2026/days/day04"
 	_ "aoc2026/days/day05"
+	_ "aoc2026/days/day06"
 	"flag"
 	"fmt"
 	"time"

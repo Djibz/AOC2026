@@ -80,16 +80,16 @@ func BooleanMatrix(filePath string, truthly rune) [][]bool {
 }
 
 type Coordinate struct {
-	X, Y uint
+	X, Y int
 }
 
 func Coordinates(filePath string, value rune) map[Coordinate]bool {
 	coordinates := make(map[Coordinate]bool, 0)
-	x := uint(0)
+	x := int(0)
 	for l := range Lines(filePath) {
 		for y, r := range l {
 			if r == value {
-				coordinates[Coordinate{x, uint(y)}] = false
+				coordinates[Coordinate{x, int(y)}] = false
 			}
 		}
 		x++
