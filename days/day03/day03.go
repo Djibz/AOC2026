@@ -81,12 +81,21 @@ func part2(input string) any {
 	for c1 := range coordinates {
 		//coordinates[c1] = true
 		for c2, r := range coordinates {
-			if !r {
+			if !r && c1 != c2 {
 				x_dist := c2.X - c1.X
 				y_dist := c2.Y - c1.Y
 
-				c3 := lib.Coordinate{c1.X + y_dist, c1.Y - x_dist}
-				c4 := lib.Coordinate{c2.X + y_dist, c2.Y - x_dist}
+				var c3 lib.Coordinate
+				var c4 lib.Coordinate
+
+				if x_dist == 0 || y_dist == 0 {
+					c3 = lib.Coordinate{c1.X + y_dist, c1.Y + x_dist}
+					c4 = lib.Coordinate{c2.X + y_dist, c2.Y + x_dist}
+				} else {
+					c3 = lib.Coordinate{c1.X + y_dist, c1.Y - x_dist}
+					c4 = lib.Coordinate{c2.X + y_dist, c2.Y - x_dist}
+				}
+
 				_, ok3 := coordinates[c3]
 				_, ok4 := coordinates[c4]
 
