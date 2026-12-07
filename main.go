@@ -21,16 +21,21 @@ func main() {
 	if *day != 0 {
 		days = []int{*day}
 	}
+	var total time.Duration
 	for _, d := range days {
 		s, _ := aoc.Get(d)
 		//raw, _ := os.ReadFile(fmt.Sprintf("inputs/%02d.txt", d))
 		//input := strings.TrimRight(string(raw), "\n")
-		run(d, 1, s.Part1, fmt.Sprintf("inputs/%02d.txt", d))
-		run(d, 2, s.Part2, fmt.Sprintf("inputs/%02d.txt", d))
+		total += run(d, 1, s.Part1, fmt.Sprintf("inputs/%02d.txt", d))
+		total += run(d, 2, s.Part2, fmt.Sprintf("inputs/%02d.txt", d))
 	}
+	fmt.Printf("Total : %s\n", total)
 }
 
-func run(day, part int, f func(string) any, input string) {
+func run(day, part int, f func(string) any, input string) time.Duration {
 	start := time.Now()
-	fmt.Printf("J%02d P%d : %v (%s)\n", day, part, f(input), time.Since(start))
+	res := f(input)
+	elapsed := time.Since(start)
+	fmt.Printf("J%02d P%d : %v (%s)\n", day, part, res, elapsed)
+	return elapsed
 }
