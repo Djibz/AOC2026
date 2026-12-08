@@ -41,10 +41,6 @@ func (between) build(a lib.Coordinate, b lib.Coordinate) lib.Coordinate {
 	return lib.Coordinate{X: (a.X + b.X) / 2, Y: (a.Y + b.Y) / 2}
 }
 
-func (opposite) build(of lib.Coordinate, by lib.Coordinate) lib.Coordinate {
-	return lib.Coordinate{X: (by.X * 2) - of.X, Y: (by.Y * 2) - of.Y}
-}
-
 func part1(input string) any {
 	rPos, _ := regexp.Compile(`^(\w+) is at (\d+),(\d+)$`)
 	rFrom, _ := regexp.Compile(`^(\w+) is ([+-]\d+),([+-]\d+) from (\w+)$`)
@@ -98,10 +94,12 @@ func part2(input string) any {
 	rFrom, _ := regexp.Compile(`^(\w+) is ([+-]\d+),([+-]\d+) from (\w+)$`)
 	rBet, _ := regexp.Compile(`^(\w+) is between (\w+) and (\w+)$`)
 
-	locations := map[string]any{}
-	backwards := map[string]from{}
-	bitwin := map[couple][]string{}
-	// opposites := map[string]opposite{}
+	locations := map[string]lib.Coordinate{}
+
+	operations := map[string][]any{}
+
+	rfroms := map[from][]string{}
+	rbetweens := map[between][]string{}
 
 	for line := range lib.Lines(input) {
 		if m := rPos.FindStringSubmatch(line); len(m) > 0 {
@@ -111,54 +109,50 @@ func part2(input string) any {
 		} else if m := rFrom.FindStringSubmatch(line); len(m) > 0 {
 			x, _ := strconv.Atoi(m[2])
 			y, _ := strconv.Atoi(m[3])
-			locations[m[1]] = from{from: m[4], X: x, Y: y}
-			backwards[m[4]] = from{from: m[1], X: -x, Y: -y}
+
+			op := from{from: m[4], X: x, Y: y}
+			operations[m[1]] = append(operations[m[1]], op)
+			rfroms[op] = append(rfroms[op], m[1])
 		} else if m := rBet.FindStringSubmatch(line); len(m) > 0 {
-			locations[m[1]] = between{a: m[2], b: m[3]}
-
-			if _, ok := bitwin[couple{a: m[2], b: m[3]}]; ok {
-				bitwin[couple{a: m[2], b: m[3]}] = append(bitwin[couple{a: m[2], b: m[3]}], m[1])
-			} else if _, ok := bitwin[couple{a: m[3], b: m[2]}]; ok {
-				bitwin[couple{a: m[3], b: m[2]}] = append(bitwin[couple{a: m[3], b: m[2]}], m[1])
-			} else {
-				bitwin[couple{a: m[2], b: m[3]}] = []string{}
-			}
-
-			// opposites[m[2]] = opposite{of: m[3], by: m[1]}
-			// opposites[m[3]] = opposite{of: m[2], by: m[1]}
+			op := between{a: m[2], b: m[3]}
+			operations[m[1]] = append(operations[m[1]], op)
+			rbetweens[op] = append(rbetweens[op], m[1])
 		} else {
 			panic(line)
 		}
 	}
 
-	X := findCoordinates("RQV", locations, backwards)
+	fmt.Println(rfroms)
 
-	return fmt.Sprintf("%d,%d", X.X, X.Y)
+	// X := findCoordinates("RQV", "X", locations, backwards)
+
+	return 0
+
+	// return fmt.Sprintf("%d,%d", X.X, X.Y)
 }
 
-func findCoordinates(location string, list map[string]any, backs map[string]from) lib.Coordinate {
-	fmt.Println(location)
-	fmt.Println(list[location])
-	fmt.Println("back", backs[location])
+func findCoordinates(location string, previous string, list map[string]any, backs map[string][]from) lib.Coordinate {
+
+	fmt.Println("Node :", location)
+	fmt.Println("list :", list[location])
+	fmt.Println("back :", backs[location])
+	fmt.Println()
 
 	if c, ok := list[location].(lib.Coordinate); ok {
 		return c
 	}
-	if from, ok := list[location].(from); ok {
-		return from.build(findCoordinates(from.from, list, backs))
+	if from, ok := list[location].(from); ok && from.from != previous {
+		return from.build(findCoordinates(from.from, location, list, backs))
 	}
-	if from, ok := backs[location]; ok {
-		return from.build(findCoordinates(from.from, list, backs))
+	if froms, ok := backs[location]; ok {
+		for _, f := range froms {
+			if f.from != previous {
+				return f.build(findCoordinates(f.from, location, list, backs))
+			}
+		}
 	}
 	if between, ok := list[location].(between); ok {
-		return between.build(findCoordinates(between.a, list, backs), findCoordinates(between.b, list, backs))
+		return between.build(findCoordinates(between.a, location, list, backs), findCoordinates(between.b, previous, list, backs))
 	}
 	panic("oh  oh")
-
-	// if opposite, ok := bitwin[location]; ok {
-	// 	return opposite.build(findCoordinates(opposite.of, list, bitwin), findCoordinates(opposite.by, list, opposites))
-	// } else {
-	// 	panic("oh  oh")
-	// }
-
 }
