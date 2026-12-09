@@ -62,9 +62,37 @@ func part2(input string) any {
 	l, _, _ = next()
 	fmt.Sscanf(l, "Password length: %d", &length)
 
+	getWord(start, length, len(seed))
+
 	return 1
 }
 
-func getWord(start int, length int) string {
+func getWord(start int, length int, seed_length int) string {
+	var first, last int
+
+	n := 0
+	for {
+		nStart := nStart(n, seed_length)
+		if nStart <= start && nStart+n > start {
+			first = n
+			break
+		}
+		n++
+	}
+	for {
+		nStart := nStart(n, seed_length)
+		if nStart+n > start+length {
+			last = n
+			break
+		}
+		n++
+	}
+
+	fmt.Println(first, last)
+
 	return ""
+}
+
+func nStart(n int, seed_length int) int {
+	return seed_length + (((n + 1) * n) / 2)
 }
