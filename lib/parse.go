@@ -2,6 +2,7 @@ package lib
 
 import (
 	"bufio"
+	"fmt"
 	"io"
 	"iter"
 	"os"
@@ -96,4 +97,48 @@ func Coordinates(filePath string, value rune) map[Coordinate]bool {
 	}
 
 	return coordinates
+}
+
+func CoordinatesFiltered(filePath string, blacklist rune) (map[Coordinate]rune, int, int) {
+	coordinates := make(map[Coordinate]rune, 0)
+	length := 0
+
+	x := int(0)
+	for l := range Lines(filePath) {
+		for y, r := range l {
+			if r != blacklist {
+				coordinates[Coordinate{x, int(y)}] = r
+			}
+			if y > length {
+				length = y
+			}
+		}
+		x++
+	}
+
+	return coordinates, x, length + 1
+}
+
+func DisplayCoordinates(coordinates map[Coordinate]rune) {
+	height := 0
+	length := 0
+	for c := range coordinates {
+		if c.X > height {
+			height = c.X
+		}
+		if c.Y > length {
+			length = c.Y
+		}
+	}
+
+	for x := range height + 1 {
+		for y := range length + 1 {
+			if c, ok := coordinates[Coordinate{x, y}]; ok {
+				fmt.Print(string(c))
+			} else {
+				fmt.Print("·")
+			}
+		}
+		fmt.Println()
+	}
 }
